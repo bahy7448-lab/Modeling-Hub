@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Modeling Hub | AI Department</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #f093fb;
+            --bg-dark: #06070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #06070a 100%);
+        }
+
+        #splash {
+            height: 100vh; width: 100%; position: fixed; z-index: 9999;
+            background: #000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            transition: 1s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+        #splash h1 { font-family: 'Orbitron'; font-size: 3.5rem; background: linear-gradient(to right, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .start-btn { margin-top: 40px; padding: 15px 50px; background: linear-gradient(45deg, var(--secondary), var(--primary)); border: none; color: #000; font-weight: bold; border-radius: 50px; cursor: pointer; font-size: 1.2rem; transition: 0.3s; }
+        .start-btn:hover { transform: scale(1.1); box-shadow: 0 0 30px var(--primary); }
+
+        #dashboard { display: none; padding: 50px 20px; min-height: 100vh; animation: fadeIn 1s; }
+        .header-main { text-align: center; margin-bottom: 60px; }
+        .header-main h1 { font-family: 'Orbitron'; color: var(--primary); font-size: 2.5rem; }
+        
+        .lecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px; max-width: 1200px; margin: 0 auto;
+        }
+        .lec-card {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 30px; cursor: pointer;
+            transition: 0.4s; position: relative; overflow: hidden;
+            text-align: center;
+        }
+        .lec-card:hover { background: var(--glass-hover); transform: translateY(-10px); border-color: var(--primary); }
+        .lec-card i { font-size: 3rem; color: var(--secondary); margin-bottom: 20px; }
+
+        #lecture-view { display: none; padding: 40px 20px; animation: slideUp 0.6s ease-out; }
+        .back-btn { background: var(--glass); border: 1px solid var(--glass-border); color: #fff; padding: 10px 25px; border-radius: 10px; cursor: pointer; margin-bottom: 30px; transition: 0.3s; }
+        .back-btn:hover { background: var(--primary); color: #000; }
+        
+        .content-container { max-width: 900px; margin: 0 auto; background: var(--glass); padding: 40px; border-radius: 30px; border: 1px solid var(--glass-border); }
+        .explanation-section { margin-bottom: 40px; border-right: 5px solid var(--secondary); padding-right: 20px; }
+        .explanation-section h3 { color: var(--primary); margin: 20px 0 10px 0; }
+        .en-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 10px 0; color: #81d4fa; font-style: italic; border-left: 3px solid var(--primary); direction: ltr; text-align: left; }
+        
+        .quiz-area { margin-top: 50px; }
+        .q-card { background: rgba(255,255,255,0.02); padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .opt { background: rgba(255,255,255,0.05); border: 1px solid #333; color: #fff; padding: 12px; border-radius: 8px; cursor: pointer; text-align: right; }
+        .opt:hover { background: rgba(255,255,255,0.1); }
+        .opt.correct { background: #27ae60 !important; border-color: #2ecc71; }
+        .opt.wrong { background: #c0392b !important; border-color: #e74c3c; }
+
+        .essay-area { margin-top: 40px; border-top: 1px solid #333; padding-top: 30px; }
+        .essay-item { margin-bottom: 15px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .essay-q { 
+            color: #eee; font-weight: bold; background: rgba(240, 147, 251, 0.08); 
+            padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            transition: 0.3s; text-align: right;
+        }
+        .essay-q:hover { background: rgba(240, 147, 251, 0.15); }
+        .essay-ans { 
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; 
+            background: rgba(0,0,0,0.4); color: #81d4fa; padding: 0 15px;
+            font-family: 'Segoe UI', sans-serif; border-right: 3px solid var(--accent);
+            text-align: left; direction: ltr;
+        }
+        .essay-item.active .essay-ans { max-height: 500px; padding: 15px; }
+        .essay-item.active i { transform: rotate(180deg); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .opts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <h1>Welcome to Study Modeling</h1>
+        <button class="start-btn" onclick="goToDashboard()">استعراض المحاضرات <i class="fas fa-arrow-left"></i></button>
+    </div>
+
+    <div id="dashboard">
+        <div class="header-main">
+            <h1>LEARNING HUB</h1>
+            <p>اختر المحاضرة التي تود دراستها الآن</p>
+        </div>
+        <div class="lecture-grid">
+            <div class="lec-card" onclick="loadLec(1)"><i class="fas fa-language"></i><h2>محاضرة 1</h2><p>Introduction to NLP</p></div>
+            <div class="lec-card" onclick="loadLec(2)"><i class="fas fa-project-diagram"></i><h2>محاضرة 2</h2><p>M&S Intro & Appropriateness</p></div>
+            <div class="lec-card" onclick="loadLec(3)"><i class="fas fa-network-wired"></i><h2>محاضرة 3</h2><p>System Components & Classification</p></div>
+            <div class="lec-card" onclick="loadLec(4)"><i class="fas fa-stream"></i><h2>محاضرة 4</h2><p>Steps in Simulation Study</p></div>
+            <div class="lec-card" onclick="loadLec(5)"><i class="fas fa-dice"></i><h2>محاضرة 5 & 6</h2><p>Probability in Simulation</p></div>
+        </div>
+    </div>
+
+    <div id="lecture-view">
+        <div style="max-width: 900px; margin: 0 auto;">
+            <button class="back-btn" onclick="backToDashboard()"><i class="fas fa-chevron-right"></i> العودة للمحاضرات</button>
+            <div id="lecture-content" class="content-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const allLectures = {
+            1: {
+                title: "محاضرة 1: مقدمة في معالجة اللغات الطبيعية (NLP)",
+                expl: `
+                    <h3>تعريف الـ NLP:</h3>
+                    <p>هو علم يجمع بين الذكاء الاصطناعي واللغويات وعلوم الحاسوب. الهدف هو جعل الكمبيوتر "يفهم" و "يولد" لغة البشر. العلم يتعامل مع النصوص (Text) و الكلام المنطوق (Speech).</p>
+                    <div class="en-box">NLP is a field that enables computers to understand and generate human language. It combines AI, linguistics, and computer science, working with both text and speech data.</div>
+                    
+                    <h3>أهداف العلم (Goals):</h3>
+                    <ul>
+                        <li><b>التواصل بين الإنسان والآلة:</b> مثل التحدث مع Siri أو Alexa.</li>
+                        <li><b>تحسين التواصل بين البشر:</b> مثل "الترجمة الآلية" (Machine Translation).</li>
+                        <li><b>المعالجة المفيدة:</b> مثل تلخيص النصوص الكبيرة أو استخراج المشاعر من التغريدات.</li>
+                    </ul>
+                    <div class="en-box">NLP goals include human-machine communication, improving human-to-human interaction, and useful text/speech processing.</div>
+
+                    <h3>المكونات (Components):</h3>
+                    <p><b>NLU (فهم اللغة):</b> تحويل الكلام البشري إلى "معنى" يفهمه الكمبيوتر.</p>
+                    <p><b>NLG (توليد اللغة):</b> تحويل "المعنى" المخزن في الكمبيوتر إلى "كلام بشري" سليم لغوياً.</p>
+                    <div class="en-box">NLU maps text to meaning, while NLG maps data/meaning into human-readable language.</div>
+
+                    <h3>لماذا هو صعب؟ (Why is it Hard?):</h3>
+                    <p><b>الغموض (Ambiguity):</b> الكلمة لها أكثر من معنى (مثل: "عين").</p>
+                    <p><b>الفجوة الدلالية (Semantic Gap):</b> الكمبيوتر يرى أرقاماً (0,1) بينما البشر يرون مفاهيم معقدة.</p>
+                    <p><b>الطبيعة المتسلسلة (Sequential):</b> ترتيب الكلمات يغير المعنى تماماً، عكس الصور التي تعتمد على المكان.</p>
+                    <div class="en-box">Challenges include ambiguity, the semantic gap between machines and humans, and the sequential nature of language where word order is vital.</div>
+                `,
+                mcqs: [
+                    {q: "NLP combines AI, ML, and:", o: ["Physics", "Linguistics", "Chemistry"], a: 1},
+                    {q: "Which component maps data to human language?", o: ["NLU", "NLG", "OCR"], a: 1},
+                    {q: "Word order is crucial because NLP is:", o: ["Spatial", "Sequential", "Random"], a: 1},
+                    {q: "Ambiguity means a word has:", o: ["One meaning", "Multiple meanings", "No meaning"], a: 1},
+                    {q: "T/F: Computer Vision is Spatial.", o: ["True", "False"], a: 0},
+                    {q: "Mapping text to internal meanings is:", o: ["NLU", "NLG", "POS"], a: 0},
+                    {q: "Machine Translation helps in:", o: ["Human-Human comms", "Data storage", "Gaming"], a: 0},
+                    {q: "The Semantic Gap refers to:", o: ["Memory loss", "Machine-Human concept difference", "Fast typing"], a: 1},
+                    {q: "NLP works with:", o: ["Text only", "Speech only", "Both"], a: 2},
+                    {q: "Which is NOT an NLP goal?", o: ["Summarization", "Translation", "Fixing Hardware"], a: 2}
+                ],
+                essays: [
+                    {ar: "ناقش الفرق الرئيسي بين NLU و NLG.", en: "Discuss the main differences between NLU and NLG.", ans: "NLU focuses on understanding (mapping text to meaning), while NLG focuses on generating (mapping meaning/data to human language)."},
+                    {ar: "اشرح لماذا يعتبر ترتيب الكلمات أهم في NLP منه في Computer Vision.", en: "Explain why word order is more important in NLP than in Computer Vision.", ans: "NLP is sequential; the meaning changes with order. CV is spatial; objects are recognized regardless of their exact position in the sequence."},
+                    {ar: "حلل كيف يعقد 'الغموض' مهمة الترجمة الآلية.", en: "Analyze how 'Ambiguity' complicates the task of Machine Translation.", ans: "Ambiguity means a word has multiple meanings. Without context, the machine might choose the wrong translation, leading to incorrect output."},
+                    {ar: "صف مفهوم 'الفجوة الدلالية' في سياق التعرف على الكلام.", en: "Describe the concept of 'Semantic Gap' in the context of Speech Recognition.", ans: "The gap between the low-level acoustic signals (audio) and the high-level human concepts/meanings they represent."},
+                    {ar: "أعطِ ثلاثة أمثلة واقعية لاستخدام NLP لتحسين التفاعل بين الإنسان والآلة.", en: "Give three real-world examples where NLP is used to improve human-machine interaction.", ans: "1. Virtual Assistants (Siri), 2. Customer Support Chatbots, 3. Voice-controlled smart home devices."}
+                ]
+            },
+            2: {
+                title: "محاضرة 2: مقدمة النمذجة والمحاكاة",
+                expl: `
+                    <h3>تعريف المحاكاة:</h3>
+                    <p>هي "تقليد" (Imitation) لنظام حقيقي عبر الزمن. نستخدم فيها "نموذجاً" (Model) لنرى كيف يتصرف النظام دون الحاجة لتجربته في الواقع.</p>
+                    <div class="en-box">Simulation is the imitation of a real-world system's operation over time by developing a representative model.</div>
+                    
+                    <h3>متى نستخدمها؟ (Appropriateness):</h3>
+                    <p>عندما يكون النظام الحقيقي معقداً، أو خطيراً (مفاعل نووي)، أو مكلفاً، أو غير موجود أصلاً (مطار جديد تحت التصميم).</p>
+                    <div class="en-box">It is used for complex, dangerous, expensive systems, or when the system is still in the design phase.</div>
+
+                    <h3>العيوب (Disadvantages):</h3>
+                    <p>بناء النماذج يحتاج خبراء (تدريب خاص)، النتائج قد تكون صعبة التفسير، والمحاكاة قد تستهلك وقتاً طويلاً.</p>
+                    <div class="en-box">Disadvantages include the need for special training, difficulty in interpreting results, and high time consumption.</div>
+                `,
+                mcqs: [
+                    {q: "Simulation is the _____ of a real system.", o: ["Imitation", "Destruction", "Ignoring"], a: 0},
+                    {q: "We use simulation if the system is:", o: ["Simple", "Dangerous", "Cheap"], a: 1},
+                    {q: "What-if analysis is a:", o: ["Benefit", "Disadvantage", "Error"], a: 0},
+                    {q: "T/F: Simulation provides exact results.", o: ["True", "False (Estimates)"], a: 1},
+                    {q: "If the problem is solvable by common sense:", o: ["Use simulation", "Don't use simulation"], a: 1},
+                    {q: "Model building requires:", o: ["No skills", "Special training", "Luck"], a: 1},
+                    {q: "Simulation is used in:", o: ["Healthcare", "Traffic", "All of above"], a: 2},
+                    {q: "T/F: Simulation can be used for training.", o: ["True", "False"], a: 0},
+                    {q: "A model represents:", o: ["Real system", "Random guess", "Movie"], a: 0},
+                    {q: "If costs exceed savings:", o: ["Use simulation", "Don't use simulation"], a: 1}
+                ],
+                essays: [
+                    {ar: "عرف المحاكاة واشرح هدفها الأساسي.", en: "Define Simulation and explain its core purpose.", ans: "Simulation is an imitation of a real system. Its purpose is to study system behavior and test changes without affecting the real environment."},
+                    {ar: "اذكر ثلاثة سيناريوهات لا تكون فيها المحاكاة الأداة المناسبة.", en: "List three scenarios where simulation is NOT the appropriate tool.", ans: "1. Problem solved by common sense. 2. Costs exceed savings. 3. System is too simple for a model."},
+                    {ar: "اشرح لماذا يعتبر تحليل 'What-if' ميزة كبرى للمحاكاة.", en: "Explain why 'What-if' analysis is considered a major advantage of simulation.", ans: "It allows testing hypothetical scenarios and design changes safely and quickly before implementing them in reality."},
+                    {ar: "قارن بين فوائد المحاكاة في التدريب مقابل استكشاف التصميم.", en: "Compare between the benefits of simulation in training vs. design exploration.", ans: "In training, it provides a safe learning environment (flight sim). In design, it helps evaluate efficiency and costs of different layouts."},
+                    {ar: "ناقش لماذا تعتبر نتائج نموذج المحاكاة 'تقديرات' وليست حقائق مطلقة.", en: "Discuss why results from a simulation model are considered 'estimates' rather than exact facts.", ans: "Because models use random input variables (stochastic), the outputs are statistical estimates with a margin of error."}
+                ]
+            },
+            3: {
+                title: "محاضرة 3: مكونات وتصنيف الأنظمة",
+                expl: `
+                    <h3>مكونات النظام (System Components):</h3>
+                    <ul>
+                        <li><b>Entity (الكيان):</b> هو الشيء الذي نهتم به (مثل العميل في البنك).</li>
+                        <li><b>Attribute (الخاصية):</b> صفة تميز الكيان (مثل عمر العميل أو رصيده).</li>
+                        <li><b>Activity (النشاط):</b> عملية لها مدة زمنية محددة (مثل خدمة العميل).</li>
+                        <li><b>State (الحالة):</b> وصف للنظام في لحظة ما (مثل عدد الأشخاص في الطابور الآن).</li>
+                    </ul>
+                    <div class="en-box">Components include Entities (objects), Attributes (properties), Activities (timed tasks), and State (system snapshot).</div>
+
+                    <h3>التصنيف (Classification):</h3>
+                    <ul>
+                        <li><b>Discrete (متقطع):</b> الحالة تتغير فقط في لحظات محددة (مثل وصول عميل).</li>
+                        <li><b>Continuous (مستمر):</b> الحالة تتغير باستمرار (مثل مستوى الماء في السد).</li>
+                        <li><b>Hybrid (هجين):</b> يجمع بين الاثنين.</li>
+                    </ul>
+                    <div class="en-box">Systems are Discrete (state changes at points), Continuous (state changes constantly), or Hybrid (both).</div>
+                `,
+                mcqs: [
+                    {q: "An object of interest is an:", o: ["Entity", "Activity", "Event"], a: 0},
+                    {q: "A property of an entity is an:", o: ["Attribute", "State", "System"], a: 0},
+                    {q: "Service time is an:", o: ["Entity", "Activity", "Attribute"], a: 1},
+                    {q: "A bank is a:", o: ["Discrete system", "Continuous system"], a: 0},
+                    {q: "Water level in a dam is:", o: ["Discrete", "Continuous"], a: 1},
+                    {q: "T/F: Attributes define an entity.", o: ["True", "False"], a: 0},
+                    {q: "Number of busy tellers is a:", o: ["State variable", "Activity", "Entity"], a: 0},
+                    {q: "A 'System' is a group of objects for a:", o: ["Purpose", "Random goal", "Fight"], a: 0},
+                    {q: "T/F: A Hybrid system has only one type of variable.", o: ["True", "False"], a: 1},
+                    {q: "The environment is anything _____ the system.", o: ["Inside", "Outside", "Ignoring"], a: 1}
+                ],
+                essays: [
+                    {ar: "عرف 'النظام' وصف علاقته بـ 'البيئة'.", en: "Define a 'System' and describe its relationship with its 'Environment'.", ans: "A system is a group of objects working for a goal. The environment is everything outside that affects the system behavior."},
+                    {ar: "اشرح الفرق بين الأنظمة 'المتقطعة' و'المستمرة' مع الأمثلة.", en: "Explain the difference between 'Discrete' and 'Continuous' systems with examples.", ans: "Discrete: changes at specific points (Bank). Continuous: changes all the time (Water flow)."},
+                    {ar: "كيف تساعد 'الخصائص' (Attributes) في تمييز 'الكيانات' المختلفة في نموذج مصنع؟", en: "How do 'Attributes' help in identifying different 'Entities' in a factory model?", ans: "They store unique data (like part ID, weight, or priority) that allows the system to process entities differently."},
+                    {ar: "عرف 'حالة النظام' واشرح كيف تتغير في نظام طوابير (Queuing System).", en: "Define 'System State' and explain how it changes in a queuing system.", ans: "State is the status of variables at a time. It changes when a customer arrives or leaves, altering the queue length."},
+                    {ar: "صف 'النظام الهجين' وقدم مثالاً واقعياً لعمله.", en: "Describe a 'Hybrid System' and provide a real-world example of its operation.", ans: "A system with both discrete and continuous changes. Example: Traffic flow (cars move continuously, lights change discretely)."}
+                ]
+            },
+            4: {
+                title: "محاضرة 4: خطوات دراسة المحاكاة",
+                expl: `
+                    <h3>الخطوات الأولى:</h3>
+                    <p>تبدأ بـ "صياغة المشكلة" (Problem Formulation) وتحديد الأهداف. لا يمكن البدء بدون معرفة "لماذا نحاكي؟".</p>
+                    <div class="en-box">The study starts with problem formulation and setting clear objectives.</div>
+
+                    <h3>بناء النموذج والبيانات:</h3>
+                    <p>يتم جمع البيانات الواقعية (Data Collection) لبناء نموذج رياضي أو برمجي.</p>
+                    <div class="en-box">Real-world data is collected to build and input into the model.</div>
+
+                    <h3>الاختبارات الحاسمة:</h3>
+                    <ul>
+                        <li><b>Verification (التحقق):</b> هل الكود البرمجي سليم؟ (البرمجة صحيحة).</li>
+                        <li><b>Validation (التصديق):</b> هل النموذج يمثل الواقع؟ (النتائج مطابقة للحقيقة).</li>
+                    </ul>
+                    <div class="en-box">Verification checks the code logic; Validation checks if the model matches reality.</div>
+
+                    <h3>التوثيق (Documentation):</h3>
+                    <p>ضروري جداً؛ توثيق للبرنامج (للمبرمجين) وتوثيق للممشروع (للمديرين).</p>
+                    <div class="en-box">Documentation is essential for future reuse and decision-making history.</div>
+                `,
+                mcqs: [
+                    {q: "The first step is:", o: ["Problem formulation", "Data collection", "Coding"], a: 0},
+                    {q: "Verification checks the:", o: ["Reality", "Program/Code", "Weather"], a: 1},
+                    {q: "Validation checks the:", o: ["Accuracy vs Reality", "Speed", "Costs"], a: 0},
+                    {q: "T/F: Documentation is the last step.", o: ["True", "False (Ongoing)"], a: 1},
+                    {q: "Input data is gathered during:", o: ["Data collection", "Implementation", "Verification"], a: 0},
+                    {q: "A 'Pilot Run' is used to:", o: ["Test results", "Buy hardware", "Hire staff"], a: 0},
+                    {q: "T/F: Verification and Validation are the same.", o: ["True", "False"], a: 1},
+                    {q: "Reporting results is part of:", o: ["Documentation", "Coding", "Formulation"], a: 0},
+                    {q: "T/F: Data collection happens before setting objectives.", o: ["True", "False"], a: 1},
+                    {q: "Implementation success depends on:", o: ["Previous steps", "Luck", "Coding only"], a: 0}
+                ],
+                essays: [
+                    {ar: "اذكر الـ 12 خطوة لدراسة المحاكاة بترتيبها المنطقي.", en: "List the 12 steps of a simulation study in their logical order.", ans: "Problem formulation, Objectives, Conceptual model, Data collection, Translation, Verification, Validation, Experimental design, Runs, Analysis, Documentation, Implementation."},
+                    {ar: "ميز بين 'التحقق' و'التصديق' باستخدام مثال محدد.", en: "Distinguish between 'Verification' and 'Validation' using a specific example.", ans: "Verification: Is the code free of bugs? Validation: Does the model's output match the real historical data of the system?"},
+                    {ar: "لماذا يعتبر 'جمع البيانات' غالباً أحد أكثر الخطوات استهلاكاً للوقت؟", en: "Why is 'Data Collection' often considered one of the most time-consuming steps?", ans: "It requires field observation, historical record searching, and statistical analysis to find correct input distributions."},
+                    {ar: "اشرح أهمية 'التوثيق' لكل من المحلل والعميل.", en: "Explain the importance of 'Documentation' for both the analyst and the client.", ans: "Analyst: For future updates. Client: To understand assumptions and build trust in the results for decision making."},
+                    {ar: "صف ما يحدث خلال مرحلة 'التصميم التجريبي' (Experimental Design).", en: "Describe what happens during the 'Experimental Design' phase of a simulation study.", ans: "Deciding on the number of runs, warm-up period, run length, and which alternatives to test."},
+                ]
+            },
+            5: {
+                title: "محاضرة 5 & 6: الاحتمالات في المحاكاة",
+                expl: `
+                    <h3>التجربة العشوائية (Random Experiment):</h3>
+                    <p>هي تجربة نعرف نتائجها الممكنة مسبقاً، لكن لا يمكن التنبؤ بنتيجة محددة (مثل رمي العملة).</p>
+                    <div class="en-box">A random experiment has known possible outcomes, but the specific outcome is uncertain.</div>
+
+                    <h3>فضاء العينة (Sample Space):</h3>
+                    <p>هو "كل" النتائج الممكنة.</p>
+                    <div class="en-box">Sample Space (S) is the set of all possible outcomes.</div>
+
+                    <h3>المتغيرات العشوائية (Random Variables):</h3>
+                    <ul>
+                        <li><b>Discrete (متقطع):</b> قيم معدودة (1، 2، 3). نستخدم دالة الكتلة الاحتمالية (PMF).</li>
+                        <li><b>Continuous (مستمر):</b> قيم في فترة (مثل الوقت: 1.5 ثانية). نستخدم دالة الكثافة الاحتمالية (PDF).</li>
+                    </ul>
+                    <div class="en-box">Discrete RVs have countable values; Continuous RVs take values within an interval.</div>
+
+                    <h3>الاحتمال الشرطي (Conditional Probability):</h3>
+                    <p>هو احتمال وقوع حدث (B) بشرط أن (A) قد حدث فعلاً.</p>
+                    <div class="en-box">Conditional probability is the likelihood of B occurring given that A has occurred. P(B|A) = P(A∩B)/P(A).</div>
+                `,
+                mcqs: [
+                    {q: "All possible outcomes are called:", o: ["Sample Space", "Event", "Randomness"], a: 0},
+                    {q: "A discrete random variable has:", o: ["Countable values", "Infinite interval", "No values"], a: 0},
+                    {q: "T/F: Total probability is always 1.", o: ["True", "False"], a: 0},
+                    {q: "$P(B|A)$ is called:", o: ["Conditional probability", "Joint probability", "Disjoint"], a: 0},
+                    {q: "T/F: Rolling a die is a random experiment.", o: ["True", "False"], a: 0},
+                    {q: "Disjoint events have an intersection of:", o: ["1", "0", "0.5"], a: 1},
+                    {q: "T/F: A continuous variable uses PMF.", o: ["True", "False (uses PDF)"], a: 1},
+                    {q: "Expected value is another name for:", o: ["Mean", "Variance", "Mode"], a: 0},
+                    {q: "T/F: Sample space can be continuous.", o: ["True", "False"], a: 0},
+                    {q: "Intersection of A and B is written as:", o: ["A union B", "A intersection B"], a: 1}
+                ],
+                essays: [
+                    {ar: "عرف 'المتغير العشوائي' وقدم أمثلة للأنواع المتقطعة والمستمرة.", en: "Define a 'Random Variable' and provide examples for both discrete and continuous types.", ans: "A function mapping outcomes to numbers. Discrete: number of customers. Continuous: wait time in minutes."},
+                    {ar: "اشرح مفهوم 'فضاء العينة' وقدم فضاء العينة لرمي عملتين.", en: "Explain the concept of 'Sample Space' and provide the sample space for tossing two coins.", ans: "S is the set of all outcomes. For 2 coins: S = {HH, HT, TH, TT}."},
+                    {ar: "ما هو 'الاحتمال الشرطي' وكيف يتم حسابه؟", en: "What is 'Conditional Probability' and how is it calculated?", ans: "Probability of B given A. Formula: P(B|A) = P(A intersection B) / P(A)."},
+                    {ar: "ناقش خصائص 'دالة الكتلة الاحتمالية' (PMF) للمتغيرات المتقطعة.", en: "Discuss the properties of a 'Probability Mass Function' (PMF) for discrete variables.", ans: "1. f(xi) >= 0. 2. The sum of all f(xi) = 1."},
+                    {ar: "اشرح الفرق بين الأحداث 'المتنافية' (Disjoint) والأحداث 'المستقلة'.", en: "Explain the difference between 'Mutually Exclusive' (Disjoint) events and 'Independent' events.", ans: "Disjoint: Cannot happen together (P(A∩B)=0). Independent: One doesn't affect the other (P(A∩B)=P(A)P(B))."}
+                ]
+            }
+        };
+
+        function goToDashboard() {
+            document.getElementById('splash').style.transform = 'translateY(-100%)';
+            setTimeout(() => { document.getElementById('dashboard').style.display = 'block'; }, 800);
+        }
+
+        function loadLec(id) {
+            const lec = allLectures[id];
+            const content = document.getElementById('lecture-content');
+            
+            let mcqHTML = lec.mcqs.map((m, idx) => `
+                <div class="q-card">
+                    <p><b>Q${idx+1}:</b> ${m.q}</p>
+                    <div class="opts-grid">
+                        ${m.o.map((o, oi) => `<div class="opt" onclick="check(this, ${oi === m.a})">${o}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            let essayHTML = lec.essays.map((e, idx) => `
+                <div class="essay-item">
+                    <div class="essay-q" onclick="this.parentElement.classList.toggle('active')">
+                        <span>
+                            ${idx+1}. ${e.ar} <br> 
+                            <small style="opacity:0.7">${e.en}</small>
+                        </span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="essay-ans">
+                        <strong>Answer:</strong><br>
+                        ${e.ans}
+                    </div>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <h2>${lec.title}</h2>
+                <div class="explanation-section">
+                    <h3>الشرح المفصل (Detailed Explanation):</h3>
+                    ${lec.expl}
+                </div>
+                <div class="quiz-area">
+                    <h3>أسئلة الاختيار من متعدد (10 MCQs)</h3>
+                    ${mcqHTML}
+                </div>
+                <div class="essay-area">
+                    <h3>الأسئلة المقالية (5 Essays) - اضغط لرؤية الحل</h3>
+                    ${essayHTML}
+                </div>
+            `;
+
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('lecture-view').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function backToDashboard() {
+            document.getElementById('lecture-view').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        function check(el, isCorrect) {
+            const parent = el.parentElement;
+            if (parent.classList.contains('locked')) return;
+            parent.classList.add('locked');
+            if(isCorrect) el.classList.add('correct');
+            else el.classList.add('wrong');
+        }
+    </script>
+</body>
+</html>
